@@ -1,0 +1,84 @@
+from PyPDF2 import PdfReader
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfgen import canvas
+def read_pdf(file_path):
+    try:
+        reader = PdfReader(file_path)
+        text = ""
+        for page in reader.pages:
+            text += page.extract_text() + "\n"
+        return text
+    except Exception as e:
+        print("Error reading PDF:", e)
+        return ""
+def save_txt(text, file_path):
+    try:
+        with open(file_path, "w", encoding="utf-8") as f:
+            f.write(text)
+        print(f"Text saved to {file_path}")
+    except Exception as e:
+        print("Error saving TXT:", e)
+
+def export_pdf(text, file_path):
+    try:
+        c = canvas.Canvas(file_path, pagesize=A4)
+        width, height = A4
+        margin = 50
+        y = height - margin
+        line_height = 14
+        for line in text.split("\n"):
+            if y < margin:
+                c.showPage()
+                y = height - margin
+            c.setFont("Helvetica", 12)
+            c.drawString(margin, y, line[:100])  # limit line width
+            y -= line_height
+        c.save()
+        print(f"PDF exported to {file_path}")
+    except Exception as e:
+        print("Error exporting PDF:", e)
+def main():
+    print("==== Python PDF Text Editor (No GUI) ====")
+    print("1. Read PDF")
+    print("2. Edit text manually")
+    print("3. Save to TXT")
+    print("4. Export to PDF")
+    print("5. Exit")
+    text = ""
+    while True:
+        choice = input("\nEnter choice (1-5): ")
+        if choice == "1":
+            path = input("Enter PDF file path: ")
+            text = read_pdf(path)
+            print("\n--- Extracted Text ---\n")
+            print(text)
+        elif choice == "2":
+            print("\nEnter your new text below (type 'END' in a new line to stop):")
+            lines = []
+            while True:
+                line = input()
+                if line.strip().upper() == "END":
+                    break
+                lines.append(line)
+            text = "\n".join(lines)
+            print("\nText updated successfully.")
+        elif choice == "3":
+            if not text:
+                print("No text to save.")
+            else:
+                path = input("Enter TXT file path to save: ")
+                save_txt(text, path)
+        elif choice == "4":
+            if not text:
+                print("No text to export.")
+            else:
+                path = input("Enter PDF file path to export: ")
+                export_pdf(text, path)
+        elif choice == "5":
+            print("Exiting... Goodbye!")
+            break
+        else:
+            print("Invalid choice. Try again.")
+
+if __name__ == "__main__":
+    main()
